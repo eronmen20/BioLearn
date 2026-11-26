@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Lock, Check, Trophy, ArrowUp } from "lucide-react";
 import { useLangStore } from "@/lib/lang-store";
-import { useProgressStore } from "@/lib/progress-store";
+import { useProgressStore, SEQUENTIAL_LOCK_ENABLED } from "@/lib/progress-store";
 import { useIsMounted } from "@/lib/use-is-mounted";
 
 /* ───────── ProgressBar ───────── */
@@ -71,11 +71,18 @@ export function SubbabNav({
     return subs[i];
   };
 
-  const hasLockedAhead = mounted
-    ? subs.some((s, i) => i > 0 && !progress.isSubUnlocked(babId, s, subs))
-    : false;
+  // Dengan SEQUENTIAL_LOCK_ENABLED=false tidak ada yang terkunci, jadi jangan
+  // tampilkan state "terkunci" sesaat sebelum hydration (kedipan di pill nav).
+  const hasLockedAhead =
+    SEQUENTIAL_LOCK_ENABLED && mounted
+      ? subs.some((s, i) => i > 0 && !progress.isSubUnlocked(babId, s, subs))
+      : false;
 
-  const reflectionUnlocked = mounted ? progress.isReflectionUnlocked(babId, subs) : false;
+  const reflectionUnlocked = SEQUENTIAL_LOCK_ENABLED
+    ? mounted
+      ? progress.isReflectionUnlocked(babId, subs)
+      : false
+    : true;
   const reflectionDone = mounted ? (progress.getProgress(babId).reflection_done ?? false) : false;
 
   return (
@@ -100,7 +107,16 @@ export function SubbabNav({
             );
           }
 
-          const isUnlocked = isGuestOnHook ? i === 0 : (mounted ? progress.isSubUnlocked(babId, s, subs) : i === 0);
+          // isGuestOnHook = gate freemium (tetap berlaku). Sequential lock hanya
+          // berlaku saat SEQUENTIAL_LOCK_ENABLED=true; jika nonaktif, semua sub
+          // langsung dianggap terbuka tanpa menunggu hydration (tanpa kedipan).
+          const isUnlocked = isGuestOnHook
+            ? i === 0
+            : SEQUENTIAL_LOCK_ENABLED
+            ? mounted
+              ? progress.isSubUnlocked(babId, s, subs)
+              : i === 0
+            : true;
           const subP = mounted ? progress.getProgress(babId).subs[s] : undefined;
           const isActive = i === subIdx;
           const isDone = subP?.done ?? false;

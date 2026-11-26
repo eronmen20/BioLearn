@@ -327,8 +327,14 @@ export function BabContent({
             onRequireAuth={handleRequireAuth}
           />
 
-          {/* Tombol Lanjut ke Quiz Refleksi di akhir materi sub-bab terakhir */}
-          {subIdx === subs.length - 1 && mounted && progress.isReflectionUnlocked(babId, subs) && (
+          {/* Tombol Lanjut ke Quiz Refleksi di akhir materi sub-bab terakhir.
+              Syaratnya semua sub-bab benar-benar selesai — dengan sequential lock
+              aktif ini ekuivalen dengan isReflectionUnlocked; dengan lock nonaktif,
+              mencegah kartu "Semua Sub-Bab Selesai!" muncul padahal belum ada yang dikerjakan. */}
+          {subIdx === subs.length - 1 &&
+            mounted &&
+            doneCount === subs.length &&
+            progress.isReflectionUnlocked(babId, subs) && (
             <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-purple-500/10 via-accent/10 to-purple-500/5 border border-purple-300/40 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3 text-left">
                 <span className="text-2xl sm:text-3xl shrink-0">🪞</span>

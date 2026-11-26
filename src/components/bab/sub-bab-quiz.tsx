@@ -13,7 +13,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useLangStore } from "@/lib/lang-store";
-import { useProgressStore } from "@/lib/progress-store";
+import { useProgressStore, SEQUENTIAL_LOCK_ENABLED } from "@/lib/progress-store";
 import {
   QuizV2Question,
   getQuestionType,
@@ -243,7 +243,10 @@ export function SubBabQuiz({
           </p>
         ) : (
           <p className="text-sm text-red font-semibold mb-4">
-            ❌ {t("quiz.wrong")} {t("bab.locked_hint")}
+            {/* Saat sequential lock aktif: teks unlock; saat nonaktif: teks lulus
+                (ambang ≥80 tetap berlaku untuk menandai sub sebagai "done"). */}
+            ❌ {t("quiz.wrong")}{" "}
+            {SEQUENTIAL_LOCK_ENABLED ? t("bab.locked_hint") : t("bab.pass_hint")}
           </p>
         )}
         {passed && isGuestOnHook ? (

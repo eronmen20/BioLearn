@@ -42,6 +42,18 @@ interface ProgressState {
   getTotalCorrect: () => number;
 }
 
+/* ── SAKELAR Sequential Quiz Lock ────────────────────────────────────────────
+ * false (default saat ini) : semua sub-bab & Quiz Refleksi bebas diakses.
+ * true                     : kuis sub-bab harus lulus (skor ≥80) untuk membuka
+ *                            sub-bab berikutnya, dan Quiz Refleksi hanya terbuka
+ *                            setelah semua sub-bab selesai.
+ *
+ * Menonaktifkan sementara TIDAK menghapus implementasi — cukup ubah nilai di
+ * bawah ini. Komponen lain (nav, quiz, bab-view) membaca konstanta yang sama,
+ * jadi tidak perlu diubah di mana pun lagi.
+ */
+export const SEQUENTIAL_LOCK_ENABLED = false;
+
 function getCurrentEmail(): string {
   try {
     const raw = localStorage.getItem("biolearn-auth");
@@ -256,7 +268,12 @@ export const useProgressStore = create<ProgressState>()((set, get) => ({
     });
   },
 
+  // Sequential quiz lock — dikontrol oleh SEQUENTIAL_LOCK_ENABLED (lihat atas file).
+  // false: semua sub-bab & refleksi bebas diakses (hanya auth gating yang berlaku).
+  // true : implementasi lama dipulihkan di bawah (sub berikutnya terbuka setelah
+  //        kuis sebelumnya lulus ≥80; refleksi terbuka setelah semua sub selesai).
   isSubUnlocked: (babId, subKey, allSubKeys) => {
+    if (!SEQUENTIAL_LOCK_ENABLED) return true;
     const idx = allSubKeys.indexOf(subKey);
     if (idx <= 0) return true; // first sub always unlocked
     const p = get().progress[babId];
@@ -266,6 +283,7 @@ export const useProgressStore = create<ProgressState>()((set, get) => ({
   },
 
   isReflectionUnlocked: (babId, allSubKeys) => {
+    if (!SEQUENTIAL_LOCK_ENABLED) return true;
     const p = get().progress[babId];
     if (!p) return false;
     return allSubKeys.every((key) => p.subs[key]?.done ?? false);
