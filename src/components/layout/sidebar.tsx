@@ -15,6 +15,7 @@ import {
   TrendingUp,
   Newspaper,
   FlaskConical,
+  Gamepad2,
   X,
   ChevronRight,
   GraduationCap,
@@ -162,6 +163,13 @@ export function Sidebar() {
             icon={<FlaskConical className="w-5 h-5" />}
             label={t("sidebar.biolab")}
             active={pathname.startsWith("/biolab")}
+          />
+
+          <NavItem
+            href="/bioquizz"
+            icon={<Gamepad2 className="w-5 h-5" />}
+            label={t("sidebar.bioquizz")}
+            active={pathname.startsWith("/bioquizz")}
           />
 
         </div>
